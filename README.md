@@ -30,8 +30,8 @@ Links users to vehicles for specific timeframes.
 
 -   **Key Attributes:** `booking_id` (PK), `start_date`, `end_date`, `total_cost`.
 -   **Relationships:** \* Many-to-One relationship with `users`.
-    -   Many-to-One relationship with `vehicles`.
-
+    -   Many-to-One relationship with `vehicles`. 
+ERD Public Link: https://drawsql.app/teams/jisahn/diagrams/vehicle-rental-system
 ## Query Capabilities
 
 The included `queries.sql` file provides solutions for the following business questions:
@@ -41,8 +41,61 @@ The included `queries.sql` file provides solutions for the following business qu
 3.  **Availability Check:** Filters inventory to find specific vehicle types (e.g., Cars) that are currently available.
 4.  **Performance Metrics:** Aggregates booking data to identify popular vehicles (filtering for vehicles with high booking counts).
 
-## How to Run
+## Queries & Solutions
 
+Below are the key business questions addressed by this project, along with the SQL code used to solve them.
+
+### Query 1: Retrieve Detailed Booking Information
+**Requirement:** Retrieve booking information along with the associated Customer name and Vehicle name.
+**Solution:**
+```sql
+SELECT 
+    b.booking_id,
+    b.user_id,
+    b.vehicle_id,
+    b.start_date,
+    b.end_date,
+    b.status,
+    b.total_cost,
+    u.name AS "Customer name",
+    v.name AS "Vehicle name"
+FROM bookings b
+INNER JOIN users u USING(user_id)
+INNER JOIN vehicles v USING(vehicle_id);
+
+```
+### Query 2: Identify Unused Inventory
+**Requirement:** Find all vehicles that have never been booked.
+**Solution:**
+```sql
+SELECT * FROM vehicles v
+WHERE NOT EXISTS 
+  (SELECT 1 FROM bookings b
+  WHERE b.vehicle_id = v.vehicle_id);
+ 
+```
+### Query 3: Retrieve Available Vehicles by Type
+**Requirement:** Retrieve all available vehicles of a specific type (e.g., cars). This query helps users find inventory that is ready for immediate rental.
+
+**Solution:**
+```sql
+SELECT * FROM vehicles WHERE status = 'available' AND type = 'car';
+
+```
+### Query 4: Find Frequently Booked Vehicles
+**Requirement:** Find the total number of bookings for each vehicle and display only those vehicles that have more than 2 bookings. This is useful for identifying high-demand inventory.
+
+**Solution:**
+```sql
+SELECT 
+    v.name, 
+    COUNT(*) AS "Total Number of Bookings" 
+FROM vehicles v 
+INNER JOIN bookings b USING(vehicle_id)
+GROUP BY v.name 
+HAVING COUNT(*) > 2;
+
+``` 
 1.  Ensure **PostgreSQL** is installed on your machine.
 2.  Open your SQL tool (pgAdmin, DBeaver, or psql).
 3.  Execute the script in `queries.sql` sequentially:
@@ -50,6 +103,4 @@ The included `queries.sql` file provides solutions for the following business qu
     -   **Step 2:** Run the `INSERT` statements to populate the database with sample data.
     -   **Step 3:** Execute the individual `SELECT` queries to view the reports.
 
-## Author
-
-[Your Name/Organization]
+ 
